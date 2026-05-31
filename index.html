@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculus in Agro-Product Tech: Harumanis Ripening</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 md:p-8 text-gray-800">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 md:p-8 text-white">
+            <span class="text-xs font-semibold uppercase tracking-wider bg-emerald-500/30 px-3 py-1 rounded-full text-emerald-100">
+                SFP: Agro Product Technology Application
+            </span>
+            <h1 class="text-2xl md:text-4xl font-bold mt-2">Optimizing Harumanis Mango Harvest Windows</h1>
+            <p class="text-emerald-100 mt-2 text-sm md:text-base max-w-3xl">
+                Using first-order derivatives to monitor Total Soluble Solids (°Brix) accumulation rates during post-harvest ripening.
+            </p>
+        </div>
+
+        <div class="p-6 md:p-8 space-y-8">
+            
+            <section class="grid md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 space-y-4">
+                    <h2 class="text-xl font-bold text-gray-900 border-b pb-2 border-emerald-100">The Bioscience Problem</h2>
+                    <p class="text-gray-600 leading-relaxed text-sm md:text-base">
+                        The <strong>Harumanis mango (Mangifera indica L.)</strong> is Perlis’s premium flagship agro-product. For agro-product technologists, timing the peak ripening phase is critical for quality control, processing, and shelf-life extension. 
+                    </p>
+                    <p class="text-gray-600 leading-relaxed text-sm md:text-base">
+                        During post-harvest storage, starch converts rapidly into soluble sugars, measured as <strong>Total Soluble Solids (°Brix)</strong>. By modeling this using a logistic growth function, we can use the <strong>first derivative $f'(x)$</strong> to pinpoint the exact day the fruit is transforming sugar at its absolute fastest rate—the physiological tipping point essential for processing optimizations.
+                    </p>
+                </div>
+                
+                <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-emerald-900 text-sm uppercase tracking-wide mb-3">Mathematical Models</h3>
+                        
+                        <div class="mb-4">
+                            <span class="text-xs font-semibold text-emerald-700 block">Sugar Accumulation $f(x)$:</span>
+                            <div class="text-sm bg-white p-2 rounded border border-emerald-200 font-mono text-center my-1">
+                                $$f(x) = \frac{18}{1 + e^{-0.5(x - 6)}}$$
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-xs font-semibold text-emerald-700 block">Rate of Accumulation $f'(x)$:</span>
+                            <div class="text-sm bg-white p-2 rounded border border-emerald-200 font-mono text-center my-1">
+                                $$f'(x) = \frac{9 \cdot e^{-0.5(x - 6)}}{(1 + e^{-0.5(x - 6)})^2}$$
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-gray-500 mt-3 pt-2 border-t border-emerald-200/60">
+                        *Data baseline adapted from MARDI (Malaysian Agricultural Research and Development Institute) post-harvest ripening profiles.
+                    </div>
+                </div>
+            </section>
+
+            <hr class="border-gray-200">
+
+            <section class="space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900">Interactive Sugar Kinematics Graph</h2>
+                        <p class="text-xs text-gray-500">Click anywhere on the chart line or data points to calculate the derivative at that specific ripening day.</p>
+                    </div>
+                    <div class="text-xs bg-gray-100 px-3 py-1.5 rounded-md text-gray-600 font-medium">
+                        💡 Try clicking <strong>Day 6</strong> to see the maximum derivative!
+                    </div>
+                </div>
+
+                <div class="relative bg-gray-50 p-2 md:p-4 rounded-xl border border-gray-200 h-[350px] md:h-[450px]">
+                    <canvas id="ripeningChart"></canvas>
+                </div>
+            </section>
+
+            <section id="analysisDashboard" class="bg-slate-900 text-white p-6 rounded-xl shadow-inner transition-all duration-300 transform">
+                <div id="defaultPrompt" class="text-center py-4">
+                    <p class="text-slate-400 animate-pulse">👈 Click a point on the graph above to execute calculus analysis</p>
+                </div>
+                
+                <div id="analysisResult" class="hidden grid md:grid-cols-3 gap-6 items-center">
+                    <div class="border-b md:border-b-0 md:border-r border-slate-700 pb-4 md:pb-0 md:pr-6">
+                        <span class="text-xs font-semibold text-teal-400 uppercase tracking-widest block">Selected Timeline</span>
+                        <div class="text-3xl font-bold mt-1" id="outDay">Day 0</div>
+                        <p class="text-xs text-slate-400 mt-1">Post-harvest storage duration</p>
+                    </div>
+                    
+                    <div class="border-b md:border-b-0 md:border-r border-slate-700 pb-4 md:pb-0 md:pr-6">
+                        <span class="text-xs font-semibold text-amber-400 uppercase tracking-widest block">Derivative Value $f'(x)$</span>
+                        <div class="text-3xl font-bold mt-1 text-amber-300" id="outDerivative">0.00 <span class="text-sm font-normal text-slate-400">°Brix/day</span></div>
+                        <p class="text-xs text-slate-400 mt-1">Instantaneous velocity of sugar synthesis</p>
+                    </div>
+
+                    <div>
+                        <span class="text-xs font-semibold text-emerald-400 uppercase tracking-widest block">Layman Interpretation</span>
+                        <p class="text-sm text-slate-300 mt-2 leading-relaxed font-light" id="outExplanation">
+                            Select a point to see how the agro-product is transforming at this exact moment.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+        
+        <div class="bg-gray-100 px-6 py-4 border-t border-gray-200 text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>Program Reference: <strong>SFP: Agro Product Technology</strong></div>
+            <div class="text-center sm:text-right">
+                Data Context: <a href="https://www.mardi.gov.my" target="_blank" class="text-emerald-600 hover:underline font-semibold">MARDI Postharvest Manuals</a> & <a href="http://pkps.perlis.gov.id" target="_blank" class="text-emerald-600 hover:underline font-semibold">Jabatan Pertanian Perlis (Harumanis Quality Specs)</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/dist/ Woolf/tex-mml-chtml.js"></script>
+
+    <script>
+        // Generate realistic logistic data for Harumanis ripening over 12 days
+        const days = Array.from({length: 13}, (_, i) => i); // Days 0 to 12
+        
+        // f(x) = 18 / (1 + exp(-0.5 * (x - 6)))
+        const brixValues = days.map(x => {
+            return (18 / (1 + Math.exp(-0.5 * (x - 6)))).toFixed(2);
+        });
+
+        // Math calculation functions
+        function calculateBrix(x) {
+            return 18 / (1 + Math.exp(-0.5 * (x - 6)));
+        }
+
+        function calculateDerivative(x) {
+            const expTerm = Math.exp(-0.5 * (x - 6));
+            const numerator = 9 * expTerm;
+            const denominator = Math.pow(1 + expTerm, 2);
+            return numerator / denominator;
+        }
+
+        // Generate tailored layperson explanations depending on the ripening stage rate
+        function getLaymanExplanation(day, rate, brix) {
+            let base = `At Day ${day}, the mango has reached a sweetness level of <strong>${brix.toFixed(1)}°Brix</strong>. `;
+            
+            if (day < 3) {
+                return base + `The derivative is very low (${rate.toFixed(2)}). At this early post-harvest stage, the fruit is dormant, and enzymes like amylase haven't fully started breaking down complex starches into simple sugars yet.`;
+            } else if (day >= 3 && day < 6) {
+                return base + `The derivative is climbing sharply (${rate.toFixed(2)}). The mango is undergoing an explosion of metabolic activity! Starch is converting to glucose and fructose at an accelerating rate each day.`;
+            } else if (day === 6) {
+                return base + `<strong>This is the inflection point!</strong> The derivative hits its absolute maximum (${rate.toFixed(2)} °Brix/day). The fruit is transforming faster right now than at any other point in its life. Ideal window for processing into purees or juices to capture peak volatile aromas!`;
+            } else if (day > 6 && day <= 9) {
+                return base + `The derivative is slowing down (${rate.toFixed(2)}). Even though the mango is still getting slightly sweeter, the rate of new sugar production is decelerating because most starch reserves have already been spent.`;
+            } else {
+                return base + `The derivative drops near zero (${rate.toFixed(2)}). Sugar levels have stabilized at maximum capacity. The ripening process is complete, and the fruit is entering senescence (over-ripening/decay).`;
+            }
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('ripeningChart').getContext('2d');
+        const ripeningChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: days.map(d => `Day ${d}`),
+                datasets: [{
+                    label: 'Total Soluble Solids (°Brix)',
+                    data: brixValues,
+                    borderColor: '#059669', // Emerald 600
+                    backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#d97706', // Amber 600
+                    pointBorderColor: '#fff',
+                    pointRadius: 6,
+                    pointHoverRadius: 9
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ` Sugar Content: ${context.parsed.y} °Brix`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Soluble Solid Content (°Brix)',
+                            font: { weight: 'bold' }
+                        },
+                        min: 0,
+                        max: 20
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Days Post-Harvest',
+                            font: { weight: 'bold' }
+                        }
+                    }
+                },
+                // Animation settings
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                // Handle Click Interactions
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const selectedDay = days[index];
+                        
+                        // Perform Calculus operations
+                        const brix = calculateBrix(selectedDay);
+                        const derivative = calculateDerivative(selectedDay);
+                        const explanation = getLaymanExplanation(selectedDay, derivative, brix);
+
+                        // Update Dashboard UI
+                        document.getElementById('defaultPrompt').classList.add('hidden');
+                        document.getElementById('analysisResult').classList.remove('hidden');
+                        
+                        document.getElementById('outDay').innerText = `Day ${selectedDay}`;
+                        document.getElementById('outDerivative').innerHTML = `${derivative.toFixed(3)} <span class="text-sm font-normal text-slate-400">°Brix/day</span>`;
+                        document.getElementById('outExplanation').innerHTML = explanation;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
